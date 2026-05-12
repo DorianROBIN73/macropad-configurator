@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DR Macropad — Configurateur</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:    #090d14;
+    --bg-panel:   #0d1520;
+    --bg-card:    #111c2d;
+    --bg-card2:   #162034;
+    --border:     #1e3050;
+    --border-lit: #2a4a7f;
+    --blue-dim:   #1a3a6e;
+    --blue-mid:   #2563b0;
+    --blue-lit:   #3b82f6;
+    --blue-glow:  #60a5fa;
+    --cyan:       #22d3ee;
+    --text-main:  #e2eaf4;
+    --text-dim:   #6b8aad;
+    --text-muted: #3a5070;
+    --key-bg:     #0f1e35;
+    --key-face:   #162c4a;
+    --key-hover:  #1e3f6a;
+    --key-active: #2563b0;
+    --key-sel:    #3b82f6;
+    --red:        #ef4444;
+    --green:      #22c55e;
+    --yellow:     #eab308;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grille de fond style circuit */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(37,99,176,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,99,176,0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9,13,20,0.95);
+    backdrop-filter: blur(8px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-badge {
+    width: 44px; height: 44px;
+    background: var(--blue-mid);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+    box-shadow: 0 0 20px rgba(59,130,246,0.4);
+    letter-spacing: -1px;
+  }
+
+  .logo-text h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-main);
+    text-transform: uppercase;
+  }
+
+  .logo-text span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+    animation: pulse-red 2s infinite;
+  }
+  .status-dot.connected {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse-green 2s infinite;
+  }
+
+  @keyframes pulse-red {
+    0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  @keyframes pulse-green {
+    0%,100% { opacity: 1; } 50% { opacity: 0.7; }
+  }
+
+  .status-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .btn-connect {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 20px;
+    background: var(--blue-mid);
+    border: 1px solid var(--blue-lit);
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-connect:hover {
+    background: var(--blue-lit);
+    box-shadow: 0 0 20px rgba(59,130,246,0.4);
+  }
+  .btn-connect:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ─── LAYOUT PRINCIPAL ─── */
+  .main {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    min-height: calc(100vh - 73px);
+  }
+
+  /* ─── ZONE MACROPAD (gauche) ─── */
+  .macropad-zone {
+    padding: 28px 28px 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border-right: 1px solid var(--border);
+  }
+
+  /* Profils */
+  .profiles-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .profiles-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+
+  .profile-btn {
+    padding: 7px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .profile-btn:hover {
+    border-color: var(--blue-mid);
+    color: var(--text-main);
+  }
+  .profile-btn.active {
+    background: var(--blue-dim);
+    border-color: var(--blue-lit);
+    color: var(--blue-glow);
+    box-shadow: 0 0 12px rgba(59,130,246,0.2);
+  }
+
+  .profile-add {
+    padding: 7px 13px;
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .profile-add:hover {
+    border-color: var(--blue-mid);
+    color: var(--blue-lit);
+  }
+
+  /* PCB visuel */
+  .pcb-visual {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    max-width: 560px;
+  }
+
+  .pcb-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(37,99,176,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* Rangée du haut: logo + encodeur + écran */
+  .pcb-top-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .pcb-logo {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--blue-mid);
+    letter-spacing: -2px;
+    text-shadow: 0 0 20px rgba(37,99,176,0.5);
+    min-width: 56px;
+  }
+
+  /* Encodeur */
+  .encoder-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .encoder {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2a3d55, #111c2d);
+    border: 2px solid var(--border-lit);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .encoder::after {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--blue-lit);
+    box-shadow: 0 0 6px var(--blue-lit);
+  }
+  .encoder:hover {
+    border-color: var(--blue-lit);
+    box-shadow: 0 0 16px rgba(59,130,246,0.3);
+  }
+  .encoder.selected {
+    border-color: var(--key-sel);
+    box-shadow: 0 0 20px rgba(59,130,246,0.5);
+  }
+
+  .encoder-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* Écran OLED */
+  .oled-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .oled {
+    width: 120px; height: 68px;
+    background: #000;
+    border: 2px solid var(--border-lit);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5);
+  }
+
+  .oled-scanline {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255,255,255,0.015) 2px,
+      rgba(255,255,255,0.015) 4px
+    );
+    pointer-events: none;
+  }
+
+  .oled-profile-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px var(--cyan);
+    z-index: 1;
+  }
+
+  .oled-profile-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--blue-glow);
+    text-shadow: 0 0 12px var(--blue-glow);
+    z-index: 1;
+    line-height: 1;
+  }
+
+  .oled-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Grille des touches */
+  .keys-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 420px;
+  }
+
+  .key {
+    aspect-ratio: 1;
+    background: var(--key-face);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    padding: 6px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 0 var(--key-bg), 0 6px 10px rgba(0,0,0,0.4);
+  }
+
+  .key::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+  }
+
+  .key:hover {
+    background: var(--key-hover);
+    border-color: var(--blue-mid);
+    box-shadow: 0 2px 0 var(--key-bg), 0 4px 16px rgba(37,99,176,0.3);
+    transform: translateY(2px);
+  }
+
+  .key.selected {
+    background: var(--key-active);
+    border-color: var(--key-sel);
+    box-shadow: 0 2px 0 var(--blue-dim), 0 0 20px rgba(59,130,246,0.4);
+    transform: translateY(2px);
+  }
+
+  .key.selected::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(96,165,250,0.15), transparent 70%);
+  }
+
+  .key-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+
+  .key-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-align: center;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 2px;
+  }
+
+  .key.selected .key-label {
+    color: var(--text-main);
+  }
+
+  .key-icon {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* Ligne du bas PCB */
+  .pcb-credits {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  /* ─── PANNEAU DROIT ─── */
+  .side-panel {
+    background: var(--bg-panel);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-section {
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* Sélection de touche */
+  .key-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .selected-key-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-card2);
+    border: 1px solid var(--border-lit);
+    border-radius: 8px;
+  }
+
+  .key-preview-badge {
+    width: 40px; height: 40px;
+    background: var(--blue-dim);
+    border: 1px solid var(--blue-mid);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--blue-glow);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .key-preview-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .key-preview-info .kp-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 2px;
+  }
+
+  .key-preview-info .kp-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .no-selection {
+    text-align: center;
+    padding: 24px 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+
+  /* Type d'action */
+  .type-tabs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .type-tab {
+    flex: 1;
+    padding: 7px 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .type-tab:hover { border-color: var(--blue-mid); color: var(--text-main); }
+  .type-tab.active {
+    background: var(--blue-dim);
+    border-color: var(--blue-lit);
+    color: var(--blue-glow);
+  }
+
+  /* Capture de touche */
+  .key-capture {
+    position: relative;
+  }
+
+  .capture-display {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .capture-display:hover, .capture-display.listening {
+    border-color: var(--blue-lit);
+    background: var(--bg-card2);
+    box-shadow: 0 0 12px rgba(59,130,246,0.15);
+  }
+  .capture-display.listening {
+    animation: blink-border 1s infinite;
+    color: var(--cyan);
+  }
+  @keyframes blink-border {
+    0%,100% { border-color: var(--blue-lit); }
+    50% { border-color: var(--cyan); }
+  }
+
+  .capture-hint {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  /* Champ nom de touche */
+  .input-field {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-main);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    transition: all 0.15s;
+  }
+  .input-field:focus {
+    border-color: var(--blue-lit);
+    box-shadow: 0 0 8px rgba(59,130,246,0.15);
+  }
+  .input-field::placeholder { color: var(--text-muted); }
+
+  .field-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Média keys */
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .media-btn {
+    padding: 8px 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-dim);
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+  }
+  .media-btn:hover { border-color: var(--blue-mid); color: var(--text-main); }
+  .media-btn.active {
+    background: var(--blue-dim);
+    border-color: var(--blue-lit);
+    color: var(--blue-glow);
+  }
+
+  /* Bouton sauvegarder */
+  .btn-save {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--blue-mid), var(--blue-lit));
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(37,99,176,0.4);
+  }
+  .btn-save:hover {
+    box-shadow: 0 4px 24px rgba(59,130,246,0.6);
+    transform: translateY(-1px);
+  }
+  .btn-save:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Flash / Flasher */
+  .btn-flash {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--blue-mid);
+    border-radius: 8px;
+    color: var(--blue-glow);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-flash:hover {
+    background: var(--blue-dim);
+    border-color: var(--blue-lit);
+  }
+  .btn-flash:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* Log série */
+  .serial-log {
+    flex: 1;
+    padding: 14px 16px;
+    background: var(--bg-deep);
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    overflow-y: auto;
+    min-height: 100px;
+    max-height: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .log-line { line-height: 1.5; }
+  .log-line.ok { color: var(--green); }
+  .log-line.err { color: var(--red); }
+  .log-line.info { color: var(--blue-glow); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bg-card2);
+    border: 1px solid var(--blue-lit);
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--text-main);
+    z-index: 100;
+    transition: transform 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--green); color: var(--green); }
+  .toast.error { border-color: var(--red); color: var(--red); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-lit); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-badge">DR</div>
+    <div class="logo-text">
+      <h1>Macropad</h1>
+      <span>by DorianROBIN — Configurateur</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot" id="statusDot"></div>
+    <span class="status-text" id="statusText">Non connecté</span>
+    <button class="btn-connect" id="btnConnect" onclick="connectSerial()">⚡ Connecter</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ZONE MACROPAD -->
+  <div class="macropad-zone">
+
+    <!-- Profils -->
+    <div class="profiles-bar">
+      <span class="profiles-label">Profil</span>
+      <div id="profilesContainer"></div>
+      <button class="profile-add" onclick="addProfile()" title="Ajouter un profil">+</button>
+    </div>
+
+    <!-- PCB visuel -->
+    <div class="pcb-visual">
+      <!-- Rangée du haut -->
+      <div class="pcb-top-row">
+        <div class="pcb-logo">DR</div>
+
+        <div class="encoder-wrap">
+          <div class="encoder" id="encoderBtn" onclick="selectEncoder()" title="Encodeur rotatif"></div>
+          <div class="encoder-label">Encodeur</div>
+        </div>
+
+        <div class="oled-wrap">
+          <div class="oled">
+            <div class="oled-scanline"></div>
+            <div class="oled-profile-name" id="oledProfileName">PROFIL 1</div>
+            <div class="oled-profile-num" id="oledProfileNum">01</div>
+          </div>
+          <div class="oled-label">OLED 128×64</div>
+        </div>
+      </div>
+
+      <!-- Grille des touches -->
+      <div class="keys-grid" id="keysGrid"></div>
+
+      <div class="pcb-credits">By DorianROBIN</div>
+    </div>
+
+  </div>
+
+  <!-- PANNEAU DROIT -->
+  <div class="side-panel">
+
+    <!-- Éditeur de touche -->
+    <div class="panel-section">
+      <div class="panel-title">Configurer la touche</div>
+      <div class="key-editor" id="keyEditor">
+        <div class="no-selection">← Sélectionnez une touche</div>
+      </div>
+    </div>
+
+    <!-- Actions globales -->
+    <div class="panel-section">
+      <div class="panel-title">Actions</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-save" id="btnSave" onclick="saveConfig()" disabled>💾 Sauvegarder la config</button>
+        <button class="btn-flash" id="btnFlash" onclick="flashDevice()" disabled>⚡ Envoyer sur le Macropad</button>
+      </div>
+    </div>
+
+    <!-- Log série -->
+    <div style="padding:10px 16px 6px;border-top:1px solid var(--border);">
+      <div class="panel-title" style="margin-bottom:6px;">Log série</div>
+    </div>
+    <div class="serial-log" id="serialLog">
+      <div class="log-line info">// DR Macropad Configurateur v1.0</div>
+      <div class="log-line">// Branchez votre macropad en USB</div>
+      <div class="log-line">// puis cliquez sur Connecter</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── ÉTAT ───────────────────────────────────────────────
+const NUM_KEYS = 15;
+const MEDIA_KEYS = [
+  { label: '⏮', action: 'MEDIA_PREV',  name: 'Précédent' },
+  { label: '⏯', action: 'MEDIA_PLAY',  name: 'Lecture/Pause' },
+  { label: '⏭', action: 'MEDIA_NEXT',  name: 'Suivant' },
+  { label: '🔇', action: 'MEDIA_MUTE',  name: 'Muet' },
+  { label: '🔉', action: 'MEDIA_VOL_DOWN', name: 'Vol -' },
+  { label: '🔊', action: 'MEDIA_VOL_UP',   name: 'Vol +' },
+];
+
+let state = {
+  profiles: [],
+  currentProfile: 0,
+  selectedKey: null,
+  serialPort: null,
+  connected: false,
+};
+
+// Initialiser les profils depuis localStorage
+function initState() {
+  const saved = localStorage.getItem('dr_macropad_config');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      state.profiles = parsed.profiles || [];
+      state.currentProfile = 0;
+    } catch(e) {}
+  }
+  if (state.profiles.length === 0) {
+    state.profiles = [createProfile('Profil 1'), createProfile('Profil 2'),
+                      createProfile('Profil 3'), createProfile('Profil 4')];
+  }
+}
+
+function createProfile(name) {
+  return {
+    name,
+    keys: Array.from({length: NUM_KEYS}, (_, i) => ({
+      label: '',
+      type: 'keyboard',
+      action: '',
+      keycode: '',
+      modifiers: [],
+    })),
+    encoder: { type: 'media', action: 'MEDIA_VOL_UP', label: 'Volume' }
+  };
+}
+
+// ─── RENDU ──────────────────────────────────────────────
+function render() {
+  renderProfiles();
+  renderKeys();
+  renderOLED();
+  renderEditor();
+}
+
+function renderProfiles() {
+  const container = document.getElementById('profilesContainer');
+  container.innerHTML = '';
+  container.style.display = 'flex';
+  container.style.gap = '8px';
+  container.style.flexWrap = 'wrap';
+
+  state.profiles.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'profile-btn' + (i === state.currentProfile ? ' active' : '');
+    btn.textContent = p.name;
+    btn.onclick = () => { state.currentProfile = i; state.selectedKey = null; render(); };
+    container.appendChild(btn);
+  });
+}
+
+function renderKeys() {
+  const grid = document.getElementById('keysGrid');
+  grid.innerHTML = '';
+  const profile = state.profiles[state.currentProfile];
+
+  profile.keys.forEach((key, i) => {
+    const div = document.createElement('div');
+    div.className = 'key' + (state.selectedKey === i ? ' selected' : '');
+    div.onclick = () => { state.selectedKey = i; render(); };
+
+    const num = document.createElement('div');
+    num.className = 'key-num';
+    num.textContent = String(i + 1).padStart(2, '0');
+
+    const label = document.createElement('div');
+    label.className = 'key-label';
+    label.textContent = key.label || '—';
+
+    div.appendChild(num);
+    div.appendChild(label);
+    grid.appendChild(div);
+  });
+}
+
+function renderOLED() {
+  const profile = state.profiles[state.currentProfile];
+  document.getElementById('oledProfileName').textContent = profile.name.toUpperCase();
+  document.getElementById('oledProfileNum').textContent = String(state.currentProfile + 1).padStart(2, '0');
+}
+
+function renderEditor() {
+  const editor = document.getElementById('keyEditor');
+  const btnSave = document.getElementById('btnSave');
+
+  if (state.selectedKey === null) {
+    editor.innerHTML = '<div class="no-selection">← Sélectionnez une touche</div>';
+    btnSave.disabled = true;
+    return;
+  }
+
+  btnSave.disabled = false;
+  const profile = state.profiles[state.currentProfile];
+  const key = profile.keys[state.selectedKey];
+
+  editor.innerHTML = `
+    <div class="selected-key-preview">
+      <div class="key-preview-badge">K${String(state.selectedKey + 1).padStart(2, '0')}</div>
+      <div class="key-preview-info">
+        <div class="kp-title">${key.label || 'Touche ' + (state.selectedKey + 1)}</div>
+        <div class="kp-sub">${key.type === 'keyboard' ? '⌨ Clavier' : '🔊 Média'} — ${key.action || 'non configuré'}</div>
+      </div>
+    </div>
+
+    <div>
+      <span class="field-label">Nom affiché</span>
+      <input class="input-field" id="keyNameInput" type="text" placeholder="ex: Copier, Play, OBS..."
+             value="${key.label}" onchange="updateKeyLabel(this.value)" oninput="updateKeyLabel(this.value)">
+    </div>
+
+    <div>
+      <span class="field-label">Type d'action</span>
+      <div class="type-tabs">
+        <div class="type-tab ${key.type === 'keyboard' ? 'active' : ''}" onclick="setKeyType('keyboard')">⌨ Clavier</div>
+        <div class="type-tab ${key.type === 'media' ? 'active' : ''}" onclick="setKeyType('media')">🔊 Média</div>
+      </div>
+    </div>
+
+    ${key.type === 'keyboard' ? renderKeyboardCapture(key) : renderMediaPicker(key)}
+  `;
+}
+
+function renderKeyboardCapture(key) {
+  return `
+    <div class="key-capture">
+      <span class="field-label">Raccourci clavier</span>
+      <div class="capture-display" id="captureDisplay" onclick="startCapture()">
+        ${key.action ? `<span>${key.action}</span>` : '<span style="color:var(--text-muted)">Cliquez puis appuyez sur une touche...</span>'}
+      </div>
+      <div class="capture-hint">Cliquez pour capturer · Suppr pour effacer</div>
+    </div>
+  `;
+}
+
+function renderMediaPicker(key) {
+  return `
+    <div>
+      <span class="field-label">Touche média</span>
+      <div class="media-grid">
+        ${MEDIA_KEYS.map(m => `
+          <div class="media-btn ${key.action === m.action ? 'active' : ''}"
+               onclick="setMediaAction('${m.action}', '${m.name}')">
+            ${m.label}<br><small>${m.name}</small>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ─── ACTIONS ────────────────────────────────────────────
+function updateKeyLabel(val) {
+  if (state.selectedKey === null) return;
+  state.profiles[state.currentProfile].keys[state.selectedKey].label = val;
+  renderKeys();
+  renderOLED();
+}
+
+function setKeyType(type) {
+  if (state.selectedKey === null) return;
+  const key = state.profiles[state.currentProfile].keys[state.selectedKey];
+  key.type = type;
+  key.action = '';
+  renderEditor();
+}
+
+function setMediaAction(action, name) {
+  if (state.selectedKey === null) return;
+  const key = state.profiles[state.currentProfile].keys[state.selectedKey];
+  key.action = action;
+  key.label = key.label || name;
+  renderEditor();
+  renderKeys();
+}
+
+// Capture clavier
+let capturing = false;
+function startCapture() {
+  if (capturing) return;
+  capturing = true;
+  const display = document.getElementById('captureDisplay');
+  if (!display) return;
+  display.classList.add('listening');
+  display.innerHTML = '<span>En attente... appuyez sur une touche</span>';
+
+  const handler = (e) => {
+    e.preventDefault();
+    const mods = [];
+    if (e.ctrlKey)  mods.push('CTRL');
+    if (e.shiftKey) mods.push('SHIFT');
+    if (e.altKey)   mods.push('ALT');
+    if (e.metaKey)  mods.push('META');
+
+    let keyName = e.key;
+    if (keyName === ' ') keyName = 'ESPACE';
+    if (keyName === 'Delete') keyName = 'SUPPR';
+    if (keyName === 'Backspace') keyName = 'RETOUR';
+    if (keyName === 'Escape') {
+      stopCapture(handler);
+      return;
+    }
+
+    const fullAction = [...mods, keyName.toUpperCase()].join('+');
+    const key = state.profiles[state.currentProfile].keys[state.selectedKey];
+    key.action = fullAction;
+    key.modifiers = mods;
+    key.keycode = keyName;
+
+    stopCapture(handler);
+    renderEditor();
+    renderKeys();
+  };
+
+  document.addEventListener('keydown', handler);
+  window._captureHandler = handler;
+}
+
+function stopCapture(handler) {
+  capturing = false;
+  document.removeEventListener('keydown', handler || window._captureHandler);
+}
+
+function addProfile() {
+  const num = state.profiles.length + 1;
+  state.profiles.push(createProfile(`Profil ${num}`));
+  state.currentProfile = state.profiles.length - 1;
+  state.selectedKey = null;
+  render();
+  showToast('Profil ajouté !', 'success');
+}
+
+function selectEncoder() {
+  state.selectedKey = null;
+  const enc = document.getElementById('encoderBtn');
+  enc.classList.toggle('selected');
+  showToast('Configuration encodeur — bientôt disponible', 'info');
+}
+
+// ─── SAUVEGARDE ─────────────────────────────────────────
+function saveConfig() {
+  localStorage.setItem('dr_macropad_config', JSON.stringify({ profiles: state.profiles }));
+  showToast('Configuration sauvegardée ✓', 'success');
+}
+
+// ─── WEBSERIAL ──────────────────────────────────────────
+async function connectSerial() {
+  if (!('serial' in navigator)) {
+    showToast('WebSerial non supporté — utilisez Chrome ou Edge', 'error');
+    addLog('WebSerial non supporté sur ce navigateur', 'err');
+    return;
+  }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    state.serialPort = port;
+    state.connected = true;
+    document.getElementById('statusDot').classList.add('connected');
+    document.getElementById('statusText').textContent = 'Connecté';
+    document.getElementById('btnFlash').disabled = false;
+    addLog('Macropad connecté ✓', 'ok');
+    showToast('Macropad connecté !', 'success');
+  } catch(e) {
+    addLog('Connexion annulée ou échouée', 'err');
+  }
+}
+
+async function flashDevice() {
+  if (!state.connected || !state.serialPort) {
+    showToast('Connectez d\'abord le macropad', 'error');
+    return;
+  }
+
+  const config = generateConfig();
+  addLog('Envoi de la configuration...', 'info');
+
+  try {
+    const encoder = new TextEncoder();
+    const writer = state.serialPort.writable.getWriter();
+    await writer.write(encoder.encode(config));
+    writer.releaseLock();
+    addLog('Configuration envoyée ✓', 'ok');
+    showToast('Macropad mis à jour !', 'success');
+  } catch(e) {
+    addLog('Erreur lors de l\'envoi : ' + e.message, 'err');
+    showToast('Erreur d\'envoi', 'error');
+  }
+}
+
+function generateConfig() {
+  // Génère le JSON de config à envoyer à la carte
+  return JSON.stringify({
+    profiles: state.profiles.map(p => ({
+      name: p.name,
+      keys: p.keys.map(k => ({
+        label: k.label,
+        type: k.type,
+        action: k.action,
+        keycode: k.keycode || '',
+        modifiers: k.modifiers || [],
+      }))
+    }))
+  }) + '\n';
+}
+
+// ─── LOG ────────────────────────────────────────────────
+function addLog(msg, type = '') {
+  const log = document.getElementById('serialLog');
+  const line = document.createElement('div');
+  line.className = 'log-line ' + type;
+  const time = new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  line.textContent = `[${time}] ${msg}`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ─── TOAST ──────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type = '') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.className = 'toast'; }, 2800);
+}
+
+// ─── INIT ───────────────────────────────────────────────
+initState();
+render();
+</script>
+</body>
+</html>
